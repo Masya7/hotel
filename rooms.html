@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Комнаты отеля</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Управление комнатами</h1>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="guests.html">Гости</a></li>
+                <li><a href="checkin.html">Заселение</a></li>
+                <li><a href="checkout.html">Выселение</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <section>
+            <h2>Список комнат</h2>
+            <form id="filter-form">
+                <label>
+                    Статус:
+                    <select id="filter-status">
+                        <option value="all">Все</option>
+                        <option value="free">Свободна</option>
+                        <option value="occupied">Занята</option>
+                        <option value="cleaning">Уборка</option>
+                        <option value="maintenance">Ремонт</option>
+                    </select>
+                </label>
+                <label>
+                    Тип:
+                    <select id="filter-type">
+                        <option value="all">Все</option>
+                        <option value="Стандарт">Стандарт</option>
+                        <option value="Делюкс">Делюкс</option>
+                        <option value="Люкс">Люкс</option>
+                        <option value="Апартаменты">Апартаменты</option>
+                    </select>
+                </label>
+                <label>
+                    Этаж:
+                    <select id="filter-floor">
+                        <option value="all">Все</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                    </select>
+                </label>
+                <button type="submit">Применить</button>
+                <button type="reset">Сбросить</button>
+            </form>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Этаж</th>
+                            <th>Тип</th>
+                            <th>Статус</th>
+                            <th>Гости</th>
+                            <th>Заезд</th>
+                            <th>Выезд</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rooms-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2024 Hotel IS</p>
+    </footer>
+    <script src="hotel-db.js"></script>
+    <script>
+    function renderRooms() {
+        const tbody = document.getElementById('rooms-tbody');
+        const statusSel = document.getElementById('filter-status').value;
+        const typeSel = document.getElementById('filter-type').value;
+        const floorSel = document.getElementById('filter-floor').value;
+        tbody.innerHTML = '';
+        const rooms = hotelDB.getRooms().filter(r => {
+            if (statusSel !== 'all' && r.status !== statusSel) return false;
+            if (typeSel !== 'all' && r.type !== typeSel) return false;
+            if (floorSel !== 'all' && String(r.floor) !== floorSel) return false;
+            return true;
+        });
+        for (const r of rooms) {
+            let g = r.guests && r.guests.length > 0 ? hotelDB.getGuest(r.guests[0]) : null;
+            tbody.innerHTML += `<tr>
+              <td>${r.number}</td>
+              <td>${r.floor}</td>
+              <td>${r.type}</td>
+              <td><span class="badge badge-${r.status}">${r.status === 'free' ? 'Свободна' : r.status === 'occupied' ? 'Занята' : r.status === 'cleaning' ? 'Уборка' : 'Ремонт'}</span></td>
+              <td>${g ? g.name : ''}</td>
+              <td>${r.checkin || ''}</td>
+              <td>${r.checkout || ''}</td>
+              <td>
+                ${r.status === 'free' ? `<a href="checkin.html?room=${r.id}" class="link-action">Заселить</a>` : ''}
+                ${r.status === 'occupied' ? `<button onclick="doCheckout(${r.id})">Выселить</button>` : ''}
+              </td>
+            </tr>`;
+        }
+    }
+    function doCheckout(id) {
+        if (confirm('Подтвердите выселение')) {
+            hotelDB.checkOut(id);
+            renderRooms();
+        }
+    }
+    document.getElementById('filter-form').onsubmit = e => { e.preventDefault(); renderRooms(); };
+    document.getElementById('filter-form').onreset = e => setTimeout(renderRooms, 20);
+    renderRooms();
+    </script>
+</body>
+</html>
+

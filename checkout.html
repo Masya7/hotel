@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Выселение</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Выселение</h1>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="rooms.html">Комнаты</a></li>
+                <li><a href="guests.html">Гости</a></li>
+                <li><a href="checkin.html">Заселение</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <section>
+            <h2>Выселить гостя</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Тип</th>
+                            <th>Гость</th>
+                            <th>Период</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody id="co-tbody"></tbody>
+                </table>
+            </div>
+            <div id="co-result"></div>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2024 Hotel IS</p>
+    </footer>
+    <script src="hotel-db.js"></script>
+    <script>
+    function renderCoList() {
+        const tbody = document.getElementById('co-tbody');
+        tbody.innerHTML = '';
+        const rooms = hotelDB.getRooms().filter(r => r.status === 'occupied');
+        for (const r of rooms) {
+            let guest = r.guests && r.guests.length > 0 ? hotelDB.getGuest(r.guests[0]) : null;
+            tbody.innerHTML += `<tr>
+              <td>${r.number}</td>
+              <td>${r.type}</td>
+              <td>${guest ? guest.name : '-'}</td>
+              <td>${r.checkin||''} - ${r.checkout||''}</td>
+              <td><button onclick="doCO(${r.id})">Выселить</button></td>
+            </tr>`;
+        }
+    }
+    function doCO(id) {
+        if (confirm('Подтвердить выселение?')) {
+            let {success, error} = hotelDB.checkOut(id);
+            if (success) {
+                document.getElementById('co-result').innerHTML = 'Выселение успешно.';
+                renderCoList();
+            } else {
+                document.getElementById('co-result').innerHTML = 'Ошибка: '+error;
+            }
+        }
+    }
+    renderCoList();
+    </script>
+</body>
+</html>
+

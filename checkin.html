@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заселение гостя</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Заселение гостя</h1>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="rooms.html">Комнаты</a></li>
+                <li><a href="guests.html">Гости</a></li>
+                <li><a href="checkout.html">Выселение</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <section>
+            <h2>Заселить нового гостя</h2>
+            <form id="checkin-form">
+                <fieldset>
+                    <legend>Выберите комнату</legend>
+                    <select id="room-select" name="room" required style="width:250px"></select>
+                </fieldset>
+                <fieldset>
+                    <legend>Данные гостя</legend>
+                    <label>ФИО <input required id="guest-name" type="text"></label><br>
+                    <label>Телефон <input id="guest-phone" type="text"></label><br>
+                    <label>Документ <input id="guest-document" type="text"></label><br>
+                    <label>Гражданство <input id="guest-nationality" type="text"></label><br>
+                </fieldset>
+                <fieldset>
+                    <legend>Период проживания</legend>
+                    <label>Заезд <input required id="checkin-date" type="date"></label>
+                    <label>Выезд <input required id="checkout-date" type="date"></label>
+                </fieldset>
+                <button type="submit">Заселить</button>
+            </form>
+            <div id="checkin-result"></div>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2024 Hotel IS</p>
+    </footer>
+    <script src="hotel-db.js"></script>
+    <script>
+    function fillRoomSelect() {
+        const sel = document.getElementById('room-select');
+        sel.innerHTML = '';
+        const rooms = hotelDB.getRooms().filter(r => r.status === 'free');
+        if (rooms.length === 0) {
+            sel.innerHTML = '<option>Нет свободных комнат</option>';
+            sel.disabled = true;
+        } else {
+            for (const r of rooms) sel.innerHTML += `<option value="${r.id}">${r.number} (${r.type}, этаж ${r.floor})</option>`;
+            sel.disabled = false;
+        }
+    }
+    fillRoomSelect();
+    document.getElementById('checkin-form').onsubmit = function(e) {
+        e.preventDefault();
+        const roomId = +document.getElementById('room-select').value;
+        const guest = {
+            name: document.getElementById('guest-name').value.trim(),
+            phone: document.getElementById('guest-phone').value.trim(),
+            document: document.getElementById('guest-document').value.trim(),
+            nationality: document.getElementById('guest-nationality').value.trim(),
+        };
+        const dates = {
+            checkin: document.getElementById('checkin-date').value,
+            checkout: document.getElementById('checkout-date').value
+        };
+        if (!guest.name || !dates.checkin || !dates.checkout || isNaN(roomId)) return alert('Заполните все обязательные поля');
+        let {success, error} = hotelDB.checkIn(guest, roomId, dates);
+        if (success) {
+            document.getElementById('checkin-form').style.display = 'none';
+            document.getElementById('checkin-result').innerHTML = '<b>Гость успешно заселен!</b> <br><a href="rooms.html">Смотреть комнаты</a> <a href="guests.html">Гости</a>';
+        } else {
+            document.getElementById('checkin-result').innerHTML = '<b style="color:red">Ошибка: '+error+'</b>';
+        }
+        fillRoomSelect();
+    }
+    </script>
+</body>
+</html>
+

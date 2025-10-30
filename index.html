@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление гостиницей</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Добро пожаловать в систему управления гостиницей</h1>
+        <p>Выберите раздел для управления:</p>
+    </header>
+    <nav class="main-nav">
+        <ul>
+            <li><a href="rooms.html">Управление комнатами</a></li>
+            <li><a href="guests.html">Гости</a></li>
+            <li><a href="checkin.html">Заселение</a></li>
+            <li><a href="checkout.html">Выселение</a></li>
+        </ul>
+    </nav>
+    <main>
+        <section>
+            <h2>Инструкция</h2>
+            <ul>
+                <li><b>Управление комнатами:</b> просмотр, редактирование, изменение статуса.</li>
+                <li><b>Гости:</b> список, добавление, связь с номерами.</li>
+                <li><b>Заселение:</b> заполнение формы, автоматический перевод номера в статус "занят".</li>
+                <li><b>Выселение:</b> освобождение номера и возврат его в список свободных.</li>
+            </ul>
+            <div id="db-status"></div>
+        </section>
+    </main>
+    <footer>
+        <p>Hotel IS, 2024</p>
+    </footer>
+    <script src="hotel-db.js"></script>
+    <script>
+    // Проверка связи с БД:
+    const dbStatus = document.getElementById('db-status');
+    try {
+        const rooms = hotelDB.getRooms();
+        if (rooms && rooms.length > 0) dbStatus.textContent = 'База комнат и гостей успешно инициализирована.';
+        else dbStatus.textContent = 'База загружена, но комнат нет! Попробуйте перезагрузить.';
+    } catch(e) {
+        dbStatus.textContent = 'Ошибка подключения к базе: ' + e;
+        dbStatus.style.color = 'red';
+    }
+    </script>
+</body>
+</html>

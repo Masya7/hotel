@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Гости отеля</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Гости</h1>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="rooms.html">Комнаты</a></li>
+                <li><a href="checkin.html">Заселение</a></li>
+                <li><a href="checkout.html">Выселение</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <section>
+            <h2>Список гостей</h2>
+            <input id="guest-search" type="text" placeholder="Поиск по ФИО, документу, телефону..." style="width:300px;margin-bottom:15px">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ФИО</th>
+                            <th>Телефон</th>
+                            <th>Документ</th>
+                            <th>Гражданство</th>
+                            <th>Комната</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="guests-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2024 Hotel IS</p>
+    </footer>
+    <script src="hotel-db.js"></script>
+    <script>
+    function renderGuests() {
+        const tbody = document.getElementById('guests-tbody');
+        const rooms = hotelDB.getRooms();
+        const guests = hotelDB.getGuests();
+        const q = (document.getElementById('guest-search').value||'').toLowerCase();
+        tbody.innerHTML = '';
+        for (const g of guests) {
+            if (q && !(`${g.name} ${g.phone} ${g.document}`.toLowerCase().includes(q))) continue;
+            // Находим, заселен ли сейчас
+            let room = rooms.find(r => r.guests && r.guests.includes(g.id));
+            tbody.innerHTML += `<tr>
+             <td>${g.name}</td>
+             <td>${g.phone||''}</td>
+             <td>${g.document||''}</td>
+             <td>${g.nationality||''}</td>
+             <td>${room ? room.number : 'нет'}</td>
+             <td>
+                ${!room ? `<button onclick="deleteGuest(${g.id})">Удалить</button>` : ''}
+             </td>
+            </tr>`;
+        }
+    }
+    function deleteGuest(id) {
+        if (confirm('Удалить гостя?')) {
+            hotelDB.deleteGuest(id);
+            renderGuests();
+        }
+    }
+    document.getElementById('guest-search').oninput = renderGuests;
+    renderGuests();
+    </script>
+</body>
+</html>
+
